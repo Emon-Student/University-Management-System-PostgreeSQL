@@ -1,106 +1,154 @@
+<div align="center">
+
 # University Management System
 
-PostgreSQL database project for managing university departments, students, teachers, courses, and student course enrollments. It includes the complete database schema, sample data, ALTER TABLE practice tasks, filtering and sorting queries, and all major JOIN types.
+**A PostgreSQL learning project covering schema design, constraints, queries and JOINs**
 
-The repository also contains a separate product requirements document for a future multi-tenant SaaS university platform. The current SQL project implements the five-table database shown in the DrawSQL ERD; the SaaS PRD is future planning and is not implemented by the SQL file.
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
+![SQL](https://img.shields.io/badge/Language-SQL-f29111?style=for-the-badge)
+![Tables](https://img.shields.io/badge/Tables-5-2ea44f?style=for-the-badge)
+![Sample rows](https://img.shields.io/badge/Sample_Rows-25-8250df?style=for-the-badge)
 
-- **DrawSQL ERD:** [University Management System](https://drawsql.app/teams/emon-hossain-hira/diagrams/university-management-system)
-- **Database:** PostgreSQL
-- **Main SQL file:** [queries.sql](./queries.sql)
-- **Future product document:** [Making_Project.md](./Making_Project.md)
+[ERD](https://drawsql.app/teams/emon-hossain-hira/diagrams/university-management-system) · [SQL File](./queries.sql) · [SaaS PRD](./Making_Project.md)
+
+</div>
 
 ---
 
 ## Table of Contents
 
-1. [Project Overview](#project-overview)
-2. [ERD and Relationships](#erd-and-relationships)
-3. [Database Schema](#database-schema)
-4. [Complete Sample Data](#complete-sample-data)
-5. [Setup and Running](#setup-and-running)
-6. [ALTER TABLE Practice](#alter-table-practice)
-7. [SELECT and Filtering Practice](#select-and-filtering-practice)
-8. [Sorting and Pagination Practice](#sorting-and-pagination-practice)
-9. [JOIN Practice](#join-practice)
-10. [Database Summary](#database-summary)
-11. [Notes and Observations](#notes-and-observations)
-12. [Future UniManage SaaS Plan](#future-unimanage-saas-plan)
+- [Overview](#overview)
+- [Quick Start](#quick-start)
+- [Database Design](#database-design)
+- [Schema](#schema)
+- [Sample Data](#sample-data)
+- [ALTER TABLE Practice](#alter-table-practice)
+- [Filtering](#filtering)
+- [Sorting and Pagination](#sorting-and-pagination)
+- [JOINs](#joins)
+- [Notes](#notes)
+- [Roadmap](#roadmap)
+- [Project Files](#project-files)
 
 ---
 
-## Project Overview
+## Overview
 
-This project is a practical PostgreSQL exercise that demonstrates:
+This project manages university **departments, students, teachers, courses and enrollments**.
 
-- Database and table creation
-- Primary and foreign keys
-- `SERIAL` generated IDs
-- Unique, NOT NULL, CHECK, and default constraints
-- One-to-many relationships
-- Many-to-many-style enrollment through a junction table
-- Data insertion and retrieval
-- Column and constraint modification
-- `SELECT`, `WHERE`, aliases, `DISTINCT`, `LIKE`, `ILIKE`, `BETWEEN`
-- `AND`, `OR`, and `NOT`
-- Sorting with `ORDER BY`
-- `LIMIT`, `OFFSET`, and pagination
-- `INNER JOIN`, `LEFT JOIN`, `RIGHT JOIN`, `FULL OUTER JOIN`, and `CROSS JOIN`
+| Topic           | What you practice                                                            |
+| --------------- | ---------------------------------------------------------------------------- |
+| **Design**      | Primary keys, foreign keys, one-to-many and many-to-many relationships       |
+| **Constraints** | `UNIQUE`, `NOT NULL`, `CHECK`, `DEFAULT`                                     |
+| **Changes**     | `ALTER TABLE`, `ALTER DATABASE`                                              |
+| **Querying**    | `WHERE`, `DISTINCT`, aliases, `LIKE`, `ILIKE`, `BETWEEN`, `AND`, `OR`, `NOT` |
+| **Ordering**    | `ORDER BY`, `LIMIT`, `OFFSET`, pagination                                    |
+| **Joins**       | `INNER`, `LEFT`, `RIGHT`, `FULL OUTER`, `CROSS`                              |
+
+> [!NOTE]
+> The repository also has a requirements document for a future SaaS platform. It is **not** implemented by the SQL file. See [Roadmap](#roadmap).
 
 ---
 
-## ERD and Relationships
+## Quick Start
 
-![University Management System ERD](https://drawsql.app/teams/emon-hossain-hira/diagrams/university-management-system/screenshots/opengraph.png)
+**Requirements:** PostgreSQL with `psql` or pgAdmin.
 
-The diagram contains five tables:
-
-| Table | Purpose |
-|---|---|
-| `departments` | Stores university departments and locations |
-| `students` | Stores student profiles and department assignments |
-| `teachers` | Stores teacher profiles, salaries, and department assignments |
-| `courses` | Stores course titles, codes, credits, departments, and assigned teachers |
-| `enrollments` | Stores each student-course enrollment and the final grade |
-
-### Relationships
-
-```text
-departments 1 ─── N students
-departments 1 ─── N teachers
-departments 1 ─── N courses
-
-teachers    1 ─── N courses
-
-students    N ─── N courses
-             through enrollments
-
-students 1 ─── N enrollments
-courses  1 ─── N enrollments
+```bash
+# 1. Connect to PostgreSQL
+psql -U postgres
 ```
-
-- One department can have many students.
-- One department can have many teachers.
-- One department can offer many courses.
-- One teacher can teach many courses.
-- A student can enroll in many courses.
-- A course can have many students.
-- `enrollments` is the junction table that connects students and courses.
-- `(std_id, course_id)` is unique, so the same student cannot enroll in the same course twice.
-- `enrollments.grade` is nullable until a grade is assigned.
-
----
-
-## Database Schema
-
-### Create the database
 
 ```sql
+-- 2. Create the database
 CREATE DATABASE university_db;
+
+-- 3. Switch to it (psql command)
+\c university_db
 ```
 
-Run all table creation queries after connecting to `university_db`.
+4. Open [`queries.sql`](./queries.sql) and run it **section by section**. In pgAdmin, first select `university_db` as the query database.
 
-### Departments
+```sql
+-- 5. Verify
+SELECT * FROM departments;
+SELECT * FROM students;
+SELECT * FROM teachers;
+SELECT * FROM courses;
+SELECT * FROM enrollments;
+```
+
+> [!WARNING]
+> `queries.sql` includes practice attempts that repeat a column or constraint operation. Do not run the whole file at once.
+
+---
+
+## Database Design
+
+```mermaid
+erDiagram
+    departments ||--o{ students : has
+    departments ||--o{ teachers : employs
+    departments ||--o{ courses : offers
+    teachers    ||--o{ courses : teaches
+    students    ||--o{ enrollments : makes
+    courses     ||--o{ enrollments : receives
+
+    departments {
+        int id PK
+        varchar name
+        varchar location
+    }
+    students {
+        int id PK
+        varchar name
+        varchar email UK
+        varchar phone
+        date dob
+        int dept_id FK
+    }
+    teachers {
+        int id PK
+        varchar name
+        varchar email UK
+        numeric salary
+        int dept_id FK
+    }
+    courses {
+        int id PK
+        varchar title UK
+        varchar course_code UK
+        numeric credit
+        int dept_id FK
+        int teach_id FK
+    }
+    enrollments {
+        int id PK
+        int std_id FK
+        int course_id FK
+        date enrollment_date
+        varchar grade
+    }
+```
+
+| Table         | Stores                                          |
+| ------------- | ----------------------------------------------- |
+| `departments` | Departments and their locations                 |
+| `students`    | Student profiles and department                 |
+| `teachers`    | Teacher profiles, salary and department         |
+| `courses`     | Title, code, credit, department and teacher     |
+| `enrollments` | Which student takes which course, and the grade |
+
+`students` and `courses` have a **many-to-many** relationship through `enrollments`. Every table also has `created_at` and `updated_at`.
+
+---
+
+## Schema
+
+Create the tables in this order, because later tables reference earlier ones.
+
+<details>
+<summary><b>1. departments</b></summary>
 
 ```sql
 CREATE TABLE IF NOT EXISTS departments (
@@ -112,7 +160,10 @@ CREATE TABLE IF NOT EXISTS departments (
 );
 ```
 
-### Students
+</details>
+
+<details>
+<summary><b>2. students</b></summary>
 
 ```sql
 CREATE TABLE IF NOT EXISTS students (
@@ -127,7 +178,10 @@ CREATE TABLE IF NOT EXISTS students (
 );
 ```
 
-### Teachers
+</details>
+
+<details>
+<summary><b>3. teachers</b></summary>
 
 ```sql
 CREATE TABLE IF NOT EXISTS teachers (
@@ -141,7 +195,10 @@ CREATE TABLE IF NOT EXISTS teachers (
 );
 ```
 
-### Courses
+</details>
+
+<details>
+<summary><b>4. courses</b></summary>
 
 ```sql
 CREATE TABLE IF NOT EXISTS courses (
@@ -156,7 +213,10 @@ CREATE TABLE IF NOT EXISTS courses (
 );
 ```
 
-### Enrollments
+</details>
+
+<details>
+<summary><b>5. enrollments</b></summary>
 
 ```sql
 CREATE TABLE IF NOT EXISTS enrollments (
@@ -173,36 +233,22 @@ CREATE TABLE IF NOT EXISTS enrollments (
 );
 ```
 
-### Constraint summary
+</details>
 
-| Table | Column | Constraint |
-|---|---|---|
-| Departments | `id` | Primary key, `SERIAL` |
-| Students | `id` | Primary key, `SERIAL` |
-| Students | `email` | Unique, NOT NULL |
-| Students | `phone` | NOT NULL |
-| Students | `dept_id` | Foreign key to `departments(id)` |
-| Teachers | `id` | Primary key, `SERIAL` |
-| Teachers | `email` | Unique, NOT NULL |
-| Teachers | `salary` | Must be greater than or equal to 0 |
-| Teachers | `dept_id` | Foreign key to `departments(id)` |
-| Courses | `id` | Primary key, `SERIAL` |
-| Courses | `title` | Unique, NOT NULL |
-| Courses | `course_code` | Unique, NOT NULL |
-| Courses | `credit` | Must be greater than 0 |
-| Courses | `dept_id` | Foreign key to `departments(id)` |
-| Courses | `teach_id` | Foreign key to `teachers(id)` |
-| Enrollments | `id` | Primary key, `SERIAL` |
-| Enrollments | `std_id` | Foreign key to `students(id)` |
-| Enrollments | `course_id` | Foreign key to `courses(id)` |
-| Enrollments | `grade` | `A`, `A+`, `A-`, `B`, `C`, `D`, or `F` |
-| Enrollments | `std_id`, `course_id` | Unique together |
+### Key rules
+
+- A student cannot enroll in the same course twice.
+- `grade` can be `NULL` until it is assigned.
+- `salary` must be `0` or more, and `credit` must be more than `0`.
 
 ---
 
-## Complete Sample Data
+## Sample Data
 
-### 1. Departments
+Five rows per table, 25 rows in total. The IDs below assume a **fresh database**.
+
+<details>
+<summary><b>Show INSERT statements</b></summary>
 
 ```sql
 INSERT INTO departments (name, location)
@@ -212,19 +258,7 @@ VALUES
     ('Business Administration', 'Building C'),
     ('Civil Engineering', 'Building D'),
     ('English', 'Building E');
-```
 
-| id | name | location |
-|---:|---|---|
-| 1 | Computer Science & Engineering | Building A |
-| 2 | Electrical & Electronic Engineering | Building B |
-| 3 | Business Administration | Building C |
-| 4 | Civil Engineering | Building D |
-| 5 | English | Building E |
-
-### 2. Students
-
-```sql
 INSERT INTO students (name, email, phone, dob, dept_id)
 VALUES
     ('Rahim Ahmed', 'rahim@gmail.com', '01712345678', '2003-05-12', 1),
@@ -232,19 +266,7 @@ VALUES
     ('Nusrat Jahan', 'nusrat@gmail.com', '01912345678', '2003-01-15', 3),
     ('Sakib Hossain', 'sakib@gmail.com', '01612345678', '2002-11-25', 4),
     ('Fatema Akter', 'fatema@gmail.com', '01512345678', '2003-07-10', 5);
-```
 
-| id | name | email | phone | dob | dept_id |
-|---:|---|---|---|---|---:|
-| 1 | Rahim Ahmed | rahim@gmail.com | 01712345678 | 2003-05-12 | 1 |
-| 2 | Karim Hasan | karim@gmail.com | 01812345678 | 2002-08-20 | 2 |
-| 3 | Nusrat Jahan | nusrat@gmail.com | 01912345678 | 2003-01-15 | 3 |
-| 4 | Sakib Hossain | sakib@gmail.com | 01612345678 | 2002-11-25 | 4 |
-| 5 | Fatema Akter | fatema@gmail.com | 01512345678 | 2003-07-10 | 5 |
-
-### 3. Teachers
-
-```sql
 INSERT INTO teachers (name, email, salary, dept_id)
 VALUES
     ('Dr. Arif Rahman', 'arif@gmail.com', 75000.00, 1),
@@ -252,19 +274,7 @@ VALUES
     ('Dr. Mahmud Hasan', 'mahmud@gmail.com', 82000.00, 3),
     ('Md. Saiful Islam', 'saiful@gmail.com', 62000.00, 4),
     ('Farhana Akter', 'farhana@gmail.com', 58000.00, 5);
-```
 
-| id | name | email | salary | dept_id |
-|---:|---|---|---:|---:|
-| 1 | Dr. Arif Rahman | arif@gmail.com | 75000.00 | 1 |
-| 2 | Prof. Nusrat Karim | nusrat.karim@gmail.com | 68000.00 | 2 |
-| 3 | Dr. Mahmud Hasan | mahmud@gmail.com | 82000.00 | 3 |
-| 4 | Md. Saiful Islam | saiful@gmail.com | 62000.00 | 4 |
-| 5 | Farhana Akter | farhana@gmail.com | 58000.00 | 5 |
-
-### 4. Courses
-
-```sql
 INSERT INTO courses (title, course_code, credit, dept_id, teach_id)
 VALUES
     ('Introduction to Programming', 'CSE-101', 3.0, 1, 1),
@@ -272,19 +282,7 @@ VALUES
     ('Principles of Management', 'BBA-101', 3.0, 3, 3),
     ('Engineering Mechanics', 'CE-101', 3.0, 4, 4),
     ('English Composition', 'ENG-101', 3.0, 5, 5);
-```
 
-| id | title | course_code | credit | dept_id | teach_id |
-|---:|---|---|---:|---:|---:|
-| 1 | Introduction to Programming | CSE-101 | 3.0 | 1 | 1 |
-| 2 | Electrical Circuit Analysis | EEE-201 | 3.0 | 2 | 2 |
-| 3 | Principles of Management | BBA-101 | 3.0 | 3 | 3 |
-| 4 | Engineering Mechanics | CE-101 | 3.0 | 4 | 4 |
-| 5 | English Composition | ENG-101 | 3.0 | 5 | 5 |
-
-### 5. Enrollments
-
-```sql
 INSERT INTO enrollments (std_id, course_id, enrollment_date, grade)
 VALUES
     (1, 1, '2026-01-10', 'A+'),
@@ -294,620 +292,384 @@ VALUES
     (5, 5, '2026-01-20', NULL);
 ```
 
-| id | std_id | course_id | enrollment_date | grade |
-|---:|---:|---:|---|---|
-| 1 | 1 | 1 | 2026-01-10 | A+ |
-| 2 | 2 | 2 | 2026-01-12 | A |
-| 3 | 3 | 3 | 2026-01-15 | A- |
-| 4 | 4 | 4 | 2026-01-18 | B |
-| 5 | 5 | 5 | 2026-01-20 | NULL |
+</details>
 
----
+<details>
+<summary><b>Show data as tables</b></summary>
 
-## Setup and Running
+**Departments**
 
-### 1. Install PostgreSQL
+|  id | name                                | location   |
+| --: | ----------------------------------- | ---------- |
+|   1 | Computer Science & Engineering      | Building A |
+|   2 | Electrical & Electronic Engineering | Building B |
+|   3 | Business Administration             | Building C |
+|   4 | Civil Engineering                   | Building D |
+|   5 | English                             | Building E |
 
-Install PostgreSQL and make sure `psql` or a PostgreSQL GUI such as pgAdmin is available.
+**Students**
 
-### 2. Connect to PostgreSQL
+|  id | name          | email            | phone       | dob        | dept_id |
+| --: | ------------- | ---------------- | ----------- | ---------- | ------: |
+|   1 | Rahim Ahmed   | rahim@gmail.com  | 01712345678 | 2003-05-12 |       1 |
+|   2 | Karim Hasan   | karim@gmail.com  | 01812345678 | 2002-08-20 |       2 |
+|   3 | Nusrat Jahan  | nusrat@gmail.com | 01912345678 | 2003-01-15 |       3 |
+|   4 | Sakib Hossain | sakib@gmail.com  | 01612345678 | 2002-11-25 |       4 |
+|   5 | Fatema Akter  | fatema@gmail.com | 01512345678 | 2003-07-10 |       5 |
 
-```bash
-psql -U postgres
-```
+**Teachers**
 
-### 3. Create and select the database
+|  id | name               | email                  |   salary | dept_id |
+| --: | ------------------ | ---------------------- | -------: | ------: |
+|   1 | Dr. Arif Rahman    | arif@gmail.com         | 75000.00 |       1 |
+|   2 | Prof. Nusrat Karim | nusrat.karim@gmail.com | 68000.00 |       2 |
+|   3 | Dr. Mahmud Hasan   | mahmud@gmail.com       | 82000.00 |       3 |
+|   4 | Md. Saiful Islam   | saiful@gmail.com       | 62000.00 |       4 |
+|   5 | Farhana Akter      | farhana@gmail.com      | 58000.00 |       5 |
 
-```sql
-CREATE DATABASE university_db;
-```
+**Courses**
 
-```bash
-\c university_db
-```
+|  id | title                       | course_code | credit | dept_id | teach_id |
+| --: | --------------------------- | ----------- | -----: | ------: | -------: |
+|   1 | Introduction to Programming | CSE-101     |    3.0 |       1 |        1 |
+|   2 | Electrical Circuit Analysis | EEE-201     |    3.0 |       2 |        2 |
+|   3 | Principles of Management    | BBA-101     |    3.0 |       3 |        3 |
+|   4 | Engineering Mechanics       | CE-101      |    3.0 |       4 |        4 |
+|   5 | English Composition         | ENG-101     |    3.0 |       5 |        5 |
 
-In pgAdmin, select `university_db` as the active query database.
+**Enrollments**
 
-### 4. Run `queries.sql`
+|  id | std_id | course_id | enrollment_date | grade |
+| --: | -----: | --------: | --------------- | ----- |
+|   1 |      1 |         1 | 2026-01-10      | A+    |
+|   2 |      2 |         2 | 2026-01-12      | A     |
+|   3 |      3 |         3 | 2026-01-15      | A-    |
+|   4 |      4 |         4 | 2026-01-18      | B     |
+|   5 |      5 |         5 | 2026-01-20      | NULL  |
 
-Open [queries.sql](./queries.sql) and execute it section by section. The file contains setup queries, sample inserts, practice exercises, and JOIN examples.
-
-### 5. Verify the tables
-
-```sql
-SELECT * FROM departments;
-SELECT * FROM students;
-SELECT * FROM teachers;
-SELECT * FROM courses;
-SELECT * FROM enrollments;
-```
+</details>
 
 ---
 
 ## ALTER TABLE Practice
 
-### Change phone size
+Each block undoes its own change, except where noted.
 
-The practice changes `phone` from `VARCHAR(20)` to `VARCHAR(30)` and then back to `VARCHAR(20)`.
+<details>
+<summary><b>Columns: type, NOT NULL, default, rename, add and drop</b></summary>
 
 ```sql
-ALTER TABLE students
-ALTER COLUMN phone TYPE VARCHAR(30);
+-- Change type, then restore
+ALTER TABLE students ALTER COLUMN phone TYPE VARCHAR(30);
+ALTER TABLE students ALTER COLUMN phone TYPE VARCHAR(20);
 
+-- NOT NULL: drop, then restore
+ALTER TABLE students ALTER COLUMN phone DROP NOT NULL;
+ALTER TABLE students ALTER COLUMN phone SET NOT NULL;
+
+ALTER TABLE students ALTER COLUMN email DROP NOT NULL;
+ALTER TABLE students ALTER COLUMN email SET NOT NULL;
+
+-- Default value
+ALTER TABLE students ALTER COLUMN phone SET DEFAULT 'N/A';
+ALTER TABLE students ALTER COLUMN phone DROP DEFAULT;
+
+-- Rename a column
+ALTER TABLE students RENAME COLUMN phone TO contact_number;
+ALTER TABLE students RENAME COLUMN contact_number TO phone;
+
+-- Rename a table
+ALTER TABLE students RENAME TO university_students;
+ALTER TABLE university_students RENAME TO students;
+
+-- Add and remove a column
+ALTER TABLE students ADD COLUMN address VARCHAR(150);
+ALTER TABLE students DROP COLUMN address;
+
+-- Add multiple columns (these stay in the table)
 ALTER TABLE students
-ALTER COLUMN phone TYPE VARCHAR(20);
+    ADD COLUMN practice_age INT,
+    ADD COLUMN practice_note TEXT;
 ```
 
-### Add and remove NOT NULL
+</details>
+
+<details>
+<summary><b>Constraints: CHECK and UNIQUE</b></summary>
 
 ```sql
+-- Name must have at least 3 characters
 ALTER TABLE students
-ALTER COLUMN phone SET NOT NULL;
+ADD CONSTRAINT name_length CHECK (LENGTH(name) >= 3);
 
+-- To change a rule, drop it first and add it again
+ALTER TABLE students DROP CONSTRAINT name_length;
 ALTER TABLE students
-ALTER COLUMN phone DROP NOT NULL;
-```
+ADD CONSTRAINT name_length CHECK (LENGTH(name) > 3);
 
-### Rename a column
-
-```sql
+ALTER TABLE students DROP CONSTRAINT name_length;
 ALTER TABLE students
-RENAME COLUMN phone TO contact_number;
+ADD CONSTRAINT name_length CHECK (LENGTH(name) >= 5);  -- stays
 
-ALTER TABLE students
-RENAME COLUMN contact_number TO phone;
-```
-
-### Rename a table
-
-```sql
-ALTER TABLE students
-RENAME TO university_students;
-
-ALTER TABLE university_students
-RENAME TO students;
-```
-
-### Add and remove a column
-
-```sql
-ALTER TABLE students
-ADD COLUMN address VARCHAR(150);
-
-ALTER TABLE students
-DROP COLUMN address;
-```
-
-### Add and remove a default value
-
-```sql
-ALTER TABLE students
-ALTER COLUMN phone SET DEFAULT 'N/A';
-
-ALTER TABLE students
-ALTER COLUMN phone DROP DEFAULT;
-```
-
-### Email NOT NULL constraint
-
-```sql
-ALTER TABLE students
-ALTER COLUMN email DROP NOT NULL;
-
-ALTER TABLE students
-ALTER COLUMN email SET NOT NULL;
-```
-
-### Name CHECK constraints
-
-Minimum name length of 3 characters:
-
-```sql
-ALTER TABLE students
-ADD CONSTRAINT name_length
-CHECK (LENGTH(name) >= 3);
-```
-
-Name length greater than 3:
-
-```sql
-ALTER TABLE students
-ADD CONSTRAINT name_length
-CHECK (LENGTH(name) > 3);
-```
-
-Remove the constraint:
-
-```sql
-ALTER TABLE students
-DROP CONSTRAINT name_length;
-```
-
-Replace the constraint with a minimum length of 5:
-
-```sql
-ALTER TABLE students
-DROP CONSTRAINT name_length;
-
-ALTER TABLE students
-ADD CONSTRAINT name_length
-CHECK (LENGTH(name) >= 5);
-```
-
-### Add multiple columns
-
-```sql
-ALTER TABLE students
-ADD COLUMN practice_age INT,
-ADD COLUMN practice_note TEXT;
-```
-
-### Phone UNIQUE constraint
-
-```sql
+-- UNIQUE phone: add, rename, remove
 ALTER TABLE students
 ADD CONSTRAINT uq_students_phone UNIQUE (phone);
 
 ALTER TABLE students
-DROP CONSTRAINT uq_students_phone;
+RENAME CONSTRAINT uq_students_phone TO unique_student_phone;
 
 ALTER TABLE students
-RENAME CONSTRAINT uq_students_phone TO unique_student_phone;
+DROP CONSTRAINT unique_student_phone;
 ```
 
-### Rename and configure the database
+</details>
+
+<details>
+<summary><b>Database: rename, owner, timezone</b></summary>
 
 ```sql
-ALTER DATABASE university_db
-RENAME TO unimanage_db;
+-- You cannot rename the database you are connected to
+\c postgres
 
-ALTER DATABASE unimanage_db
-RENAME TO university_db;
+ALTER DATABASE university_db RENAME TO unimanage_db;
+ALTER DATABASE unimanage_db RENAME TO university_db;
 
-ALTER DATABASE university_db
-OWNER TO admin;
+-- The role must exist (skip CREATE ROLE if it already does)
+CREATE ROLE admin;
+ALTER DATABASE university_db OWNER TO admin;
 
-ALTER DATABASE university_db
-SET timezone TO 'Asia/Dhaka';
+-- Applies to new sessions
+ALTER DATABASE university_db SET timezone TO 'Asia/Dhaka';
+
+\c university_db
 ```
 
-The database owner and the `admin` role must exist before running `OWNER TO admin`.
+These commands need suitable PostgreSQL privileges. A rename also fails while other sessions are connected.
+
+</details>
 
 ---
 
-## SELECT and Filtering Practice
+## Filtering
 
-### Select specific columns
+### SELECT, DISTINCT and aliases
 
 ```sql
 SELECT title, course_code FROM courses;
-```
 
-### DISTINCT
-
-```sql
-SELECT DISTINCT credit FROM courses;
-
-SELECT DISTINCT dept_id, credit FROM courses;
-```
-
-Practice note: the original file comments say to show distinct locations, but the implemented DISTINCT example retrieves distinct course credits. It is therefore useful to use the following corrected location query:
-
-```sql
 SELECT DISTINCT location FROM departments;
+SELECT DISTINCT credit FROM courses;
+SELECT DISTINCT dept_id, credit FROM courses;
+
+SELECT title AS course_title FROM courses;          -- column alias
+SELECT c.title, c.course_code FROM courses AS c;    -- table alias
 ```
 
-### Column alias
+### WHERE
 
 ```sql
-SELECT title AS "course_title" FROM courses;
+SELECT * FROM courses WHERE credit = 3;
+SELECT * FROM courses WHERE credit != 3;
+SELECT * FROM courses WHERE NOT credit = 3;
+SELECT * FROM courses WHERE credit > 2 AND credit < 4;
+SELECT * FROM courses WHERE credit = 3 OR dept_id = 2;
+SELECT * FROM courses WHERE credit BETWEEN 2 AND 4;   -- includes 2 and 4
+SELECT * FROM courses WHERE dept_id BETWEEN 4 AND 5;
 ```
 
-### Table alias
+### Pattern matching
+
+| Operator | Case-sensitive | Example                       | Finds                           |
+| -------- | -------------- | ----------------------------- | ------------------------------- |
+| `LIKE`   | Yes            | `title LIKE 'E%'`             | Titles starting with `E`        |
+| `ILIKE`  | No             | `title ILIKE '%engineering%'` | Titles containing "engineering" |
 
 ```sql
-SELECT title, course_code
-FROM courses AS "c";
-```
-
-### WHERE comparisons
-
-```sql
--- Credit equals 3
-SELECT * FROM courses
-WHERE credit = 3;
-
--- Credit does not equal 3
-SELECT * FROM courses
-WHERE credit != 3;
-
--- Credit is greater than 2 and less than 4
-SELECT * FROM courses
-WHERE credit > 2 AND credit < 4;
-
--- Credit is 3 or department ID is 2
-SELECT * FROM courses
-WHERE credit = 3 OR dept_id = 2;
-
--- NOT
-SELECT * FROM courses
-WHERE NOT credit = 3;
-```
-
-### BETWEEN
-
-```sql
-SELECT * FROM courses
-WHERE credit BETWEEN 2 AND 4;
-
-SELECT * FROM courses
-WHERE dept_id BETWEEN 4 AND 5;
-```
-
-### LIKE
-
-```sql
-SELECT * FROM courses
-WHERE title LIKE 'D%';
-```
-
-`LIKE 'D%'` finds titles beginning with uppercase `D`. The current sample course titles do not include an uppercase `D` title.
-
-### ILIKE
-
-```sql
-SELECT * FROM courses
-WHERE title ILIKE '%database%';
-```
-
-`ILIKE` is case-insensitive. The original practice uses `ILIKE 'database'`, which matches only if the entire title is exactly `database`. The `%` pattern is more useful for searching for `database` inside a course title.
-
----
-
-## Sorting and Pagination Practice
-
-### Sort salaries from highest to lowest
-
-```sql
-SELECT * FROM teachers
-ORDER BY salary DESC;
-```
-
-### Sort salaries from lowest to highest
-
-```sql
-SELECT * FROM teachers
-ORDER BY salary ASC;
-```
-
-### Sort by department and then salary
-
-```sql
-SELECT * FROM teachers
-ORDER BY dept_id ASC, salary DESC;
-```
-
-### LIMIT
-
-```sql
-SELECT * FROM teachers
-LIMIT 3;
-```
-
-### OFFSET
-
-```sql
-SELECT * FROM teachers
-OFFSET 2;
-```
-
-### LIMIT and OFFSET together
-
-```sql
-SELECT * FROM teachers
-LIMIT 3 OFFSET 2;
-```
-
-Pagination example:
-
-```sql
--- Page 1: 5 rows
-SELECT * FROM teachers
-LIMIT 5 OFFSET 0;
-
--- Page 2: 5 rows
-SELECT * FROM teachers
-LIMIT 5 OFFSET 5;
+SELECT * FROM courses WHERE title LIKE 'E%';
+SELECT * FROM courses WHERE title ILIKE '%engineering%';
 ```
 
 ---
 
-## JOIN Practice
-
-### INNER JOIN: teachers and departments
+## Sorting and Pagination
 
 ```sql
-SELECT
-    t.name AS "Teacher Name",
-    d.name AS "Department Name"
+SELECT * FROM teachers ORDER BY salary DESC;              -- highest first
+SELECT * FROM teachers ORDER BY salary ASC;               -- lowest first
+SELECT * FROM teachers ORDER BY dept_id ASC, salary DESC;
+
+SELECT * FROM teachers ORDER BY id LIMIT 3;               -- first 3
+SELECT * FROM teachers ORDER BY id OFFSET 2;              -- skip 2
+SELECT * FROM teachers ORDER BY id LIMIT 3 OFFSET 2;      -- rows 3 to 5
+```
+
+**Pagination formula:** `OFFSET = (page - 1) × page_size`
+
+```sql
+SELECT * FROM teachers ORDER BY id LIMIT 2 OFFSET 0;  -- page 1
+SELECT * FROM teachers ORDER BY id LIMIT 2 OFFSET 2;  -- page 2
+```
+
+> [!TIP]
+> Always use `ORDER BY` with `LIMIT` and `OFFSET`. Without it, row order is not guaranteed.
+
+---
+
+## JOINs
+
+| JOIN         | Returns                      |
+| ------------ | ---------------------------- |
+| `INNER`      | Only matching rows           |
+| `LEFT`       | All left rows, plus matches  |
+| `RIGHT`      | All right rows, plus matches |
+| `FULL OUTER` | All rows from both sides     |
+| `CROSS`      | Every possible combination   |
+
+> [!NOTE]
+> Every sample row has a match, so `INNER`, `LEFT`, `RIGHT` and `FULL OUTER` give the same rows here. Add a department with no teacher to see the difference.
+
+<details>
+<summary><b>INNER JOIN</b></summary>
+
+```sql
+-- Teachers and departments
+SELECT t.name AS "Teacher Name", d.name AS "Department Name"
 FROM departments AS d
 INNER JOIN teachers AS t ON d.id = t.dept_id;
-```
 
-### INNER JOIN: courses and teachers
-
-```sql
-SELECT
-    c.title AS "Course_Title",
-    t.name AS "Teacher_Name",
-    c.credit AS "Course_Credit"
+-- Courses and teachers
+SELECT c.title AS "Course_Title", t.name AS "Teacher_Name", c.credit AS "Course_Credit"
 FROM courses AS c
 INNER JOIN teachers AS t ON c.teach_id = t.id;
-```
 
-### INNER JOIN: enrollments and courses
-
-```sql
-SELECT
-    e.std_id AS "Student_ID",
-    c.title AS "Course Title",
-    e.grade AS "Course Grade"
+-- Enrollments and courses
+SELECT e.std_id AS "Student_ID", c.title AS "Course Title", e.grade AS "Course Grade"
 FROM enrollments AS e
 INNER JOIN courses AS c ON e.course_id = c.id;
-```
 
-### INNER JOIN: three tables
-
-```sql
-SELECT
-    s.name AS "Student_Name",
-    c.title AS "Course_Title",
-    e.grade AS "Grade"
+-- Three tables
+SELECT s.name AS "Student_Name", c.title AS "Course_Title", e.grade AS "Grade"
 FROM enrollments AS e
 INNER JOIN students AS s ON e.std_id = s.id
 INNER JOIN courses AS c ON e.course_id = c.id;
 ```
 
-### LEFT JOIN: departments and teachers
+</details>
+
+<details>
+<summary><b>LEFT JOIN</b></summary>
 
 ```sql
-SELECT
-    d.name AS "Department_Name",
-    t.name AS "Teacher_Name"
+-- Every department, with or without teachers
+SELECT d.name AS "Department_Name", t.name AS "Teacher_Name"
 FROM departments AS d
 LEFT JOIN teachers AS t ON d.id = t.dept_id;
-```
 
-This returns every department, including departments without teachers.
-
-### LEFT JOIN: students and departments
-
-```sql
-SELECT
-    s.name AS "Student_Name",
-    d.name AS "Department_Name"
+SELECT s.name AS "Student_Name", d.name AS "Department_Name"
 FROM students AS s
 LEFT JOIN departments AS d ON d.id = s.dept_id;
-```
 
-### LEFT JOIN: courses and teachers
-
-```sql
-SELECT
-    c.title AS "Course_Title",
-    t.name AS "Teacher_Name",
-    c.credit AS "Course_Credit"
+SELECT c.title AS "Course_Title", t.name AS "Teacher_Name", c.credit AS "Course_Credit"
 FROM courses AS c
 LEFT JOIN teachers AS t ON c.teach_id = t.id;
-```
 
-### LEFT JOIN: enrollments and courses
-
-```sql
-SELECT
-    e.std_id AS "Student_ID",
-    c.title AS "Course_Title",
-    e.grade AS "Grade"
+SELECT e.std_id AS "Student_ID", c.title AS "Course_Title", e.grade AS "Grade"
 FROM enrollments AS e
 LEFT JOIN courses AS c ON e.course_id = c.id;
 ```
 
-### RIGHT JOIN: departments and teachers
+</details>
+
+<details>
+<summary><b>RIGHT JOIN</b></summary>
 
 ```sql
-SELECT
-    d.name AS "Department_Name",
-    t.name AS "Teacher_Name"
+-- Every teacher
+SELECT d.name AS "Department_Name", t.name AS "Teacher_Name"
 FROM departments AS d
 RIGHT JOIN teachers AS t ON d.id = t.dept_id;
-```
 
-This returns every teacher, even if a department match is missing.
-
-### RIGHT JOIN: courses and teachers
-
-```sql
-SELECT
-    c.title AS "Course_Title",
-    t.name AS "Teacher_Name",
-    c.credit AS "Course_Credit"
+SELECT c.title AS "Course_Title", t.name AS "Teacher_Name", c.credit AS "Course_Credit"
 FROM courses AS c
 RIGHT JOIN teachers AS t ON c.teach_id = t.id;
-```
 
-### RIGHT JOIN: enrollments and courses
-
-```sql
-SELECT
-    e.std_id AS "Student_ID",
-    c.title AS "Course_Title",
-    e.grade AS "Grade"
+SELECT e.std_id AS "Student_ID", c.title AS "Course_Title", e.grade AS "Grade"
 FROM enrollments AS e
 RIGHT JOIN courses AS c ON e.course_id = c.id;
-```
 
-### RIGHT JOIN: students and enrollments
-
-```sql
-SELECT
-    s.name AS "Student_Name",
-    e.course_id AS "Course_ID",
-    e.grade AS "Grade"
+SELECT s.name AS "Student_Name", e.course_id AS "Course_ID", e.grade AS "Grade"
 FROM students AS s
 RIGHT JOIN enrollments AS e ON s.id = e.std_id;
 ```
 
-### FULL OUTER JOIN: departments and teachers
+</details>
+
+<details>
+<summary><b>FULL OUTER JOIN</b></summary>
 
 ```sql
-SELECT
-    d.name AS "Department_Name",
-    t.name AS "Teacher_Name"
+SELECT d.name AS "Department_Name", t.name AS "Teacher_Name"
 FROM departments AS d
 FULL OUTER JOIN teachers AS t ON d.id = t.dept_id;
-```
 
-This returns all departments and all teachers, including unmatched rows.
-
-### FULL OUTER JOIN: students and enrollments
-
-```sql
-SELECT
-    s.name AS "Student_Name",
-    e.course_id AS "Course_ID",
-    e.grade AS "Grade"
+SELECT s.name AS "Student_Name", e.course_id AS "Course_ID", e.grade AS "Grade"
 FROM students AS s
 FULL OUTER JOIN enrollments AS e ON s.id = e.std_id;
 ```
 
-### CROSS JOIN: departments and teachers
+</details>
 
-The original `queries.sql` keeps this example commented out. A cross join returns every department paired with every teacher:
+<details>
+<summary><b>CROSS JOIN</b></summary>
+
+Each query below returns 25 rows (5 × 5). `CROSS JOIN` has no `ON` condition. The first one is commented out in `queries.sql`.
 
 ```sql
-SELECT
-    d.name AS "Department_Name",
-    t.name AS "Teacher_Name"
+SELECT d.name AS "Department_Name", t.name AS "Teacher_Name"
 FROM departments AS d
 CROSS JOIN teachers AS t;
-```
 
-### CROSS JOIN: students and courses
-
-```sql
-SELECT
-    s.name AS "Student_Name",
-    c.title AS "Course_Title",
-    c.credit AS "Course_Credit"
+SELECT s.name AS "Student_Name", c.title AS "Course_Title", c.credit AS "Course_Credit"
 FROM students AS s
 CROSS JOIN courses AS c;
 ```
 
-A `CROSS JOIN` has no `ON` condition. It returns the Cartesian product of both tables and is generally not used as an enrollment or report join without an additional filter.
+</details>
 
 ---
 
-## Database Summary
+## Notes
 
-| Item | Value |
-|---|---:|
-| Tables created | 5 |
-| Department records | 5 |
-| Student records | 5 |
-| Teacher records | 5 |
-| Course records | 5 |
-| Enrollment records | 5 |
-| Total initial records | 25 |
-
-The five table totals are 5 records per table, for 25 total initial rows.
-
-### Created timestamp behavior
-
-`created_at` and `updated_at` are not included in the `INSERT` statements.
-
-PostgreSQL supplies their values automatically through:
-
-```sql
-DEFAULT CURRENT_TIMESTAMP
-```
-
-The timestamps are therefore generated by the database when a row is inserted.
+- **IDs:** `SERIAL` generates IDs automatically, but gaps can appear.
+- **Timestamps:** `DEFAULT CURRENT_TIMESTAMP` fills values on insert. `updated_at` does **not** change on update unless you set it or add a trigger.
+- **Credit type:** the ERD shows `smallint`, while the SQL uses `NUMERIC(3,1)` to allow values such as `3.0`.
+- **Department consistency:** the schema does not require a course and its teacher to be in the same department.
+- **ERD access:** the DrawSQL diagram is public to view, but editing needs permission.
 
 ---
 
-## Notes and Observations
+## Roadmap
 
-1. Foreign keys use `REFERENCES` and reject most invalid department, teacher, student, or course relationships.
-2. `SERIAL` automatically generates a new integer ID for each inserted row.
-3. `UNIQUE` on `email` prevents duplicate student or teacher email addresses.
-4. `UNIQUE (std_id, course_id)` prevents duplicate student enrollment in the same course.
-5. `grade` is nullable, so an enrollment can exist before a grade is assigned.
-6. The ERD shows a course credit as `smallint`, while the SQL implementation uses `NUMERIC(3,1)`.
-7. The SQL implementation uses `NUMERIC(3,1)` so values such as `3.0` are possible.
-8. The ERD includes an enrollment `UNIQUE (std_id, course_id)` label, matching the SQL implementation.
-9. The ERD and SQL use `A`, `A+`, `A-`, `B`, `C`, `D`, and `F` as grade values.
-10. The SQL file includes both final queries and intermediate practice attempts. Run only the intended final result where a practice repeats a column or constraint operation.
-11. Avoid running destructive rename or constraint examples unless the original object still exists in the intended state.
-12. `ALTER DATABASE ... OWNER TO admin` requires the `admin` role to exist.
-13. `ALTER DATABASE` must be run with appropriate PostgreSQL privileges.
-14. `CROSS JOIN` examples must be filtered or used carefully because they produce every possible combination.
-15. The existing ERD is viewable publicly, but editing requires DrawSQL edit access.
+[`Making_Project.md`](./Making_Project.md) is the product requirements document for **UniManage**, a planned multi-tenant SaaS platform for public and private universities, starting in Bangladesh.
 
----
+| Area          | Planned scope                                                                                                       |
+| ------------- | ------------------------------------------------------------------------------------------------------------------- |
+| **Access**    | Authentication, accounts, role-based access for administrators, registrars, department heads, teachers and students |
+| **Academics** | Departments, courses, terms, offerings, enrollment approval and capacity                                            |
+| **Records**   | Attendance, assessments, grade publishing, reports, notifications                                                   |
+| **Platform**  | Shared PostgreSQL with tenant isolation, optional Row-Level Security                                                |
+| **Quality**   | Security, performance, reliability, scalability, privacy, accessibility                                             |
+| **Approach**  | MVP first, AI integration later                                                                                     |
 
-## Future UniManage SaaS Plan
-
-[Making_Project.md](./Making_Project.md) contains a complete future product requirements document for **UniManage**, a separate multi-tenant SaaS application.
-
-Its main planned scope is:
-
-- Public and private university customers
-- Initial market focus in Bangladesh
-- Platform and university administrator roles
-- Registrar, department head, teacher, and student personas
-- Shared PostgreSQL database with tenant isolation
-- Tenant-scoped students, teachers, departments, courses, and academic records
-- Authentication and account management
-- Role-based access control
-- Department, student, teacher, and course management
-- Academic terms and course offerings
-- Enrollment approval and capacity control
-- Attendance and assessment management
-- Grade publishing
-- Academic reporting
-- Notifications
-- Security, data isolation, performance, reliability, scalability, privacy, and accessibility requirements
-- PostgreSQL Row-Level Security as an additional isolation option
-- MVP-first development and future AI integration
-
-This SaaS document should not be confused with the implemented PostgreSQL learning project. The current SQL repository has no application server, frontend, authentication system, tenant tables, attendance tables, assessment tables, or SaaS deployment configuration.
+> [!IMPORTANT]
+> None of this is built yet. This repository has no application server, frontend, authentication, tenant tables, attendance tables, assessment tables or deployment setup.
 
 ---
 
 ## Project Files
 
-| File | Purpose |
-|---|---|
-| [queries.sql](./queries.sql) | Database schema, sample data, ALTER practice, filtering, sorting, pagination, and JOIN practice |
-| [Making_Project.md](./Making_Project.md) | Future UniManage SaaS Product Requirements Document |
-| [readme.md](./readme.md) | Complete project documentation |
+| File                                       | Purpose                                  |
+| ------------------------------------------ | ---------------------------------------- |
+| [`queries.sql`](./queries.sql)             | Schema, sample data and practice queries |
+| [`Making_Project.md`](./Making_Project.md) | UniManage requirements document          |
+| [`readme.md`](./readme.md)                 | This documentation                       |
