@@ -378,4 +378,83 @@ alter database university_db
   set timezone to 'Asia/Dhaka';
 
 
--- 
+-- Here Select,Where,distinct,Column Alias,And,Or,Not,Between,Ilike,Like,
+
+
+-- Module 74 — Practice Task 1
+-- courses table থেকে শুধু title এবং course_code column দেখানোর SQL query লেখো।
+
+select title,course_code from courses;
+
+-- Practice Task 2 — DISTINCT
+-- departments table থেকে প্রতিটি আলাদা location দেখানোর query লেখো।
+
+select distinct credit from courses;
+
+-- Practice Task 3 — DISTINCT with Multiple Columns
+-- courses table থেকে প্রতিটি unique dept_id এবং credit combination দেখানোর query লেখো।
+
+select distinct dept_id,credit from courses;
+
+-- Practice Task 4 — Column Alias
+-- courses table থেকে title column দেখাও, কিন্তু result-এ column-এর নাম course_title দেখাবে।
+
+select title as "course_title" from courses;
+
+-- Practice Task 5 — Table Alias
+-- courses table-কে c নামে alias দিয়ে শুধু title এবং course_code select করো।
+
+select title,course_code from courses as "c";
+
+-- Practice Task 6
+
+-- courses table থেকে যেসব course-এর credit 3, সেগুলোর সব column দেখানোর query লেখো।
+
+select * from courses
+where credit = 3;
+
+-- Practice Task 7
+-- courses table থেকে যেসব course-এর credit 3 নয়, সেগুলোর সব column দেখাও।
+
+select * from courses
+  where credit != 3;
+
+-- Practice Task 8
+-- courses table থেকে যেসব course-এর credit 2-এর বেশি এবং 4-এর কম, সেগুলোর সব column দেখাও।
+
+select * from courses
+  where credit > 2 and credit < 4;
+
+-- Practice Task 9
+-- courses table থেকে যেসব course-এর credit 3 অথবা dept_id 2, সেগুলোর সব column দেখাও।
+
+select * from courses
+  where credit = 3 or dept_id = 2;
+
+-- Practice Task 10 — NOT
+-- courses table থেকে যেসব course-এর credit 3 নয়, সেগুলোর সব column দেখাও।
+
+select * from courses
+  where not credit = 3;
+
+-- Practice Task 11 — BETWEEN
+-- courses table থেকে যেসব course-এর credit 2 থেকে 4-এর মধ্যে (দুই প্রান্তসহ), সেগুলোর সব column দেখাও।
+
+
+select * from courses
+  where credit between 2 and 4;
+
+select * from courses
+  where dept_id between 4 and 5;
+
+-- Practice Task 12 — LIKE
+-- courses table থেকে যেসব course-এর title letter D দিয়ে শুরু হয়, সেগুলোর সব column দেখাও।
+
+select * from courses
+  where title like 'D%';
+
+-- Practice Task 13 — ILIKE
+-- courses table থেকে যেসব course-এর title-এ database শব্দটি আছে, uppercase/lowercase উপেক্ষা করে সেগুলোর সব column দেখাও।
+
+select * from courses
+  where title ilike 'database';
