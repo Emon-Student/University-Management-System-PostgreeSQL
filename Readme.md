@@ -57,3 +57,6 @@ Total 25
 Initial database setup complete
 
 Important: created_at এবং updated_at আমরা INSERT করার সময় দিইনি। PostgreSQL-এর DEFAULT CURRENT_TIMESTAMP থেকে automatically value তৈরি হয়েছে।
+
+
+

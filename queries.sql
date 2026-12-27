@@ -201,3 +201,181 @@ select
     *
 from
     enrollments;
+
+-- Alter Practice
+
+-- Practice Task 1
+-- তোমার existing students table-এ:
+-- - Column: phone
+-- - Current type: VARCHAR(20)
+-- - New type: VARCHAR(25)
+
+alter table students
+  alter column phone type varchar(30);
+
+alter table students
+  alter column phone type varchar(20);
+
+-- Practice Task 2:
+-- তোমার students table-এর phone column-এ NOT NULL constraint যোগ করার SQL query লেখো।
+  
+alter table students
+  alter column phone set not null;
+
+
+
+-- Practice Task 3:
+-- এবার students.phone column থেকে NOT NULL constraint remove করার query লেখো।
+
+alter table students
+  alter column phone drop not null;
+
+
+
+-- Practice Task 4:
+-- students table-এর phone column-এর নাম পরিবর্তন করে contact_number করো।
+
+alter table students
+  rename column phone to contact_number;
+
+-- Practice Task 5:
+-- তোমার students table-এর নাম পরিবর্তন করে university_students করো।
+
+alter table students
+  rename to university_students;
+
+alter table university_students
+  rename to students;
+
+Practice Task 6:
+
+তোমার existing students table-এ একটি নতুন column যোগ করো:
+- Column name: address
+- Data type: VARCHAR(150)
+- Constraint: NULL allowed
+
+ alter table students
+  add column address varchar(150);
+
+-- Practice Task 7:
+
+-- এবার students table থেকে address column-টি remove করার query লেখো।
+
+alter table students
+  drop column address;
+
+-- Practice Task 8:
+
+-- তোমার students table-এর phone column-এর default value হিসেবে 'N/A' সেট করো।
+
+alter table students
+  alter column phone set default 'N/A';
+
+alter table students
+  rename column contact_number to phone;
+
+-- Practice Task 9:
+
+-- এবার students.phone column থেকে default value 'N/A' remove করো।
+
+alter table students
+  alter column phone drop default;
+
+-- Practice Task 10:
+
+-- email column থেকে NOT NULL constraint remove করার query লেখো।
+
+alter table students
+  alter column email drop not null;
+
+alter table students
+  alter column email set not null;
+
+
+-- তোমার students table-এর name column-এ একটি CHECK constraint যোগ করো, 
+-- যেন name-এর length কমপক্ষে 3 characters হয়।
+
+alter table students
+  add constraint name_length
+  check(length(name)>=3);
+
+
+-- Practice Task 11: ADD CONSTRAINT
+-- Problem: students table-এর name column-এ name_length নামে CHECK constraint যোগ করো, যেন name-এর length 3-এর বেশি হয়।
+
+
+ALTER TABLE students
+ADD CONSTRAINT name_length
+CHECK (LENGTH(name) > 3);
+
+-- Practice Task 12: DROP CONSTRAINT
+-- Problem: students table থেকে name_length constraint remove করো।
+
+ALTER TABLE students
+DROP CONSTRAINT name_length;
+
+-- Practice Task 13: ADD Multiple Columns
+-- Problem: students table-এ একসঙ্গে দুটি column যোগ করো:
+-- - practice_age — INT
+-- - practice_note — TEXT
+
+ALTER TABLE students
+ADD COLUMN practice_age INT,
+ADD COLUMN practice_note TEXT;
+
+
+-- Practice Task 15
+-- তোমার students table-এর phone column-এর ওপর uq_students_phone নামে একটি UNIQUE constraint যোগ করো।
+
+alter table students
+  add constraint uq_students_phone unique(phone);
+
+alter table students
+  drop constraint uq_students_phone;
+
+-- Practice Task 16: RENAME CONSTRAINT
+-- Problem: uq_students_phone constraint-এর নাম পরিবর্তন করে unique_student_phone করো।
+
+alter table students
+  rename constraint uq_students_phone to unique_student_phone;
+
+-- Practice Task 17: Replace Constraint
+-- Problem: তোমার students table-এর name_length constraint-এর condition পরিবর্তন করতে হবে:
+-- - Existing condition: LENGTH(name) > 3
+-- - New condition: LENGTH(name) >= 5
+
+alter table students
+  add constraint name_length
+  check(length(name)>3);
+
+alter table students
+  drop constraint name_length;
+
+alter table students
+  add constraint name_length
+  check(length(name)>=5);
+
+-- Practice Task 19:
+
+-- ধরো তুমি university_db-এর নাম পরিবর্তন করে unimanage_db করতে চাও।
+
+alter database university_db
+  rename to unimanage_db;
+
+alter database unimanage_db
+  rename to university_db;
+
+-- Practice Task 20:
+-- ধরো university_db database-এর owner পরিবর্তন করে admin করতে চাও।
+
+alter database university_db
+  owner to admin; 
+
+-- Practice Task 21:
+-- university_db database-এর default timezone Asia/Dhaka সেট করার SQL query লেখো।
+
+alter database university_db
+  set timezone to 'Asia/Dhaka';
+
+
+-- 
