@@ -458,3 +458,42 @@ select * from courses
 
 select * from courses
   where title ilike 'database';
+
+-- Teacher Query
+
+-- Practice Task 14
+-- teachers table-এর সব teacher-কে salary অনুযায়ী বড় থেকে ছোট সাজিয়ে দেখানোর SQL query লেখো।
+
+select * from teachers
+  order by salary  desc;
+
+-- Order By,Offset,Limit,Pagination,Sorting
+
+-- তবে Practice Task 15-এ ASC চেয়েছিলাম, তুমি আবার DESC দিয়েছ।
+select * from teachers
+  order by salary asc;
+
+
+-- Practice Task 16 — Multiple Column Sorting
+-- teachers table-এর data প্রথমে dept_id অনুযায়ী ছোট থেকে বড় এবং একই department-এর মধ্যে salary অনুযায়ী বড় থেকে ছোট সাজাও।
+
+select * from teachers
+  order by dept_id asc,salary desc;
+
+-- Practice Task 17 — LIMIT
+-- এবার teachers table-এর প্রথম 3টি row দেখাও।
+
+select * from teachers
+  limit 3;
+
+--   Practice Task 18 — OFFSET
+-- teachers table থেকে প্রথম 2টি row বাদ দিয়ে বাকি row দেখাও।
+
+select * from teachers
+  offset 2;
+
+-- Practice Task 19 — LIMIT + OFFSET
+-- teachers table থেকে প্রথম 2টি row বাদ দিয়ে পরের 3টি row দেখাও।
+
+select * from teachers
+  limit 3 offset 2;
