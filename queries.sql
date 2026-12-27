@@ -497,3 +497,255 @@ select * from teachers
 
 select * from teachers
   limit 3 offset 2;
+
+-- Practice Task 1 — INNER JOIN
+-- teachers এবং departments table JOIN করে নিচের column দেখাও:
+-- - teachers.name
+-- - departments.name
+
+select t.name as "Teacher Name",d.name as "Department Name" from departments as "d"
+  inner join teachers as "t" on d.id = t.dept_id;
+
+
+-- Practice Task 2 — INNER JOIN
+-- এবার courses এবং teachers table JOIN করো।
+
+-- Result-এ নিচের column দেখাবে:
+-- 1. courses.title
+-- 2. teachers.name
+-- 3. courses.credit
+
+select c.title as "Courrse_Title",t.name as "Teacher_Name",c.credit as "Course_Credit" from courses as "c"
+  inner join teachers as "t" on c.teach_id = t.id;
+
+-- Practice Task 3 — INNER JOIN
+-- এবার enrollments এবং courses table JOIN করো।
+
+-- Result-এ দেখাবে:
+-- 1. enrollments.std_id
+-- 2. courses.title
+-- 3. enrollments.grade
+
+select e.std_id as "Student_ID",c.title as "Course Title",e.grade as "Course Grade" from enrollments as "e"
+  inner join courses as "c" on e.course_id = c.id;
+
+
+-- Practice Task 4 — INNER JOIN (Three Tables)
+-- এবার তিনটি table JOIN করো:
+-- - enrollments
+-- - students
+-- - courses
+-- Result-এ দেখাবে:
+-- 1. students.name
+-- 2. courses.title
+-- 3. enrollments.grade
+
+select s.name as "Student_Name",c.title as "Course_Title",e.grade as "Grade" from enrollments as "e"
+  inner join students as "s" on e.std_id = s.id
+  inner join courses as "c" on e.course_id = c.id;
+
+
+-- Tables: departments and teachers
+
+-- Your task: Write a query to display:
+-- 1. departments.name → Department_Name
+-- 2. teachers.name → Teacher_Name
+-- Requirements:
+-- - Use LEFT JOIN.
+-- - departments must be the left table.
+-- - teachers must be the right table.
+-- - Show all departments, even if they have no teachers.
+-- - Use table aliases.
+
+
+ select d.name as "Department_Name",t.name as "Teacher_Name"  from departments as "d"
+   left join teachers as "t" on d.id = t.dept_id;
+
+-- LEFT JOIN — Practice Task 2
+-- students এবং departments table ব্যবহার করো।
+
+-- Display:
+-- 1. students.name → Student_Name
+-- 2. departments.name → Department_Name
+-- Requirements:
+-- - সব students দেখাতে হবে।
+-- - Department না থাকলেও student যেন বাদ না যায়।
+-- - Use LEFT JOIN and table aliases.
+
+select s.name as "Student_Name",d.name as "Department_Name" from students as "s"
+  left join departments as "d" on d.id = s.dept_id;
+
+-- LEFT JOIN — Practice Task 3
+-- courses এবং teachers table ব্যবহার করো।
+
+-- Display:
+-- 1. courses.title → Course_Title
+-- 2. teachers.name → Teacher_Name
+-- 3. courses.credit → Course_Credit
+-- Requirements:
+-- - সব courses দেখাতে হবে।
+-- - কোনো course-এর teacher না থাকলেও course যেন বাদ না যায়।
+-- - Use LEFT JOIN and table aliases.
+
+select c.title as "Course_Title",t.name as "Teacher_Name",c.credit as "Course_Credit" from courses as "c"
+  left join teachers as "t" on c.teach_id = t.id;
+
+
+-- LEFT JOIN — Practice Task 4
+-- enrollments এবং courses table ব্যবহার করো।
+
+-- Display:
+-- 1. enrollments.std_id → Student_ID
+-- 2. courses.title → Course_Title
+-- 3. enrollments.grade → Grade
+-- Requirements:
+-- - সব enrollments দেখাতে হবে।
+-- - Course matching না থাকলেও enrollment যেন বাদ না যায়।
+-- - Use LEFT JOIN and table aliases.
+
+
+select e.std_id as "Student_ID",c.title as "Course_Title",e.grade as "Grade" from enrollments as "e"
+  left join courses as "c" on e.course_id = c.id;
+
+-- Practice Task 1
+
+-- Use these tables:
+-- - departments
+-- - teachers
+-- Display:
+-- 1. departments.name → Department_Name
+-- 2. teachers.name → Teacher_Name
+-- Requirements:
+-- - Use RIGHT JOIN.
+-- - departments হবে LEFT table।
+-- - teachers হবে RIGHT table।
+-- - সব teachers দেখাতে হবে, department matching না থাকলেও।
+-- - Use table aliases.
+
+select d.name as "Department_Name",t.name as "Teacher_Name" from departments as "d"
+  right join teachers as "t" on d.id = t.dept_id;
+
+-- RIGHT JOIN — Practice Task 2
+-- Use courses and teachers tables.
+
+-- Display:
+-- 1. courses.title → Course_Title
+-- 2. teachers.name → Teacher_Name
+-- 3. courses.credit → Course_Credit
+-- Requirements:
+-- - Use RIGHT JOIN.
+-- - courses হবে LEFT table।
+-- - teachers হবে RIGHT table।
+-- - সব teachers দেখাতে হবে, course matching না থাকলেও।
+-- - Use table aliases.
+
+select c.title as "Course_Title",t.name as "Teacher_Name",c.credit as "Course_Credit" from courses as "c"
+  right join teachers as "t" on c.teach_id = t.id;
+
+
+-- RIGHT JOIN — Practice Task 3
+-- Use enrollments and courses tables.
+
+-- Display:
+-- 1. enrollments.std_id → Student_ID
+-- 2. courses.title → Course_Title
+-- 3. enrollments.grade → Grade
+-- Requirements:
+-- - Use RIGHT JOIN.
+-- - enrollments হবে LEFT table।
+-- - courses হবে RIGHT table।
+-- - সব courses দেখাতে হবে, enrollment না থাকলেও।
+-- - Use table aliases.
+
+select e.std_id as "Student_ID",c.title as "Course_Title",e.grade as "Grade" from enrollments as "e"
+  right join courses as "c" on e.course_id = c.id;
+
+
+-- RIGHT JOIN — Practice Task 4
+-- Use students and enrollments tables.
+
+-- Display:
+-- 1. students.name → Student_Name
+-- 2. enrollments.course_id → Course_ID
+-- 3. enrollments.grade → Grade
+-- Requirements:
+-- - Use RIGHT JOIN.
+-- - students হবে LEFT table।
+-- - enrollments হবে RIGHT table।
+-- - সব enrollments দেখাতে হবে।
+-- - Use table aliases.
+
+
+-- Retrive All Data
+select
+  s.name as "Student_Name",
+  e.course_id as "Course_ID",
+  e.grade as "Grade"
+from
+  students as "s"
+  right join enrollments as "e" on s.id = e.std_id;
+
+
+
+-- Practice Task 1 — FULL OUTER JOIN
+-- Tables: departments and teachers
+
+-- Display:
+-- 1. departments.name → Department_Name
+-- 2. teachers.name → Teacher_Name
+-- Requirements:
+-- - Use FULL OUTER JOIN.
+-- - Use table aliases.
+-- - Show all departments and all teachers, including unmatched rows.
+
+select d.name as "Department_Name",t.name as "Teacher_Name"  from departments as "d"
+full outer join teachers as "t" on d.id = t.dept_id;
+
+-- FULL OUTER JOIN — Practice Task 2
+-- Tables: students and enrollments
+
+-- Display:
+-- 1. students.name → Student_Name
+-- 2. enrollments.course_id → Course_ID
+-- 3. enrollments.grade → Grade
+-- Requirements:
+-- - Use FULL OUTER JOIN.
+-- - students LEFT table হবে।
+-- - enrollments RIGHT table হবে।
+-- - সব students এবং সব enrollments দেখাতে হবে।
+-- - Use table aliases.
+
+
+select s.name as "Student_Name",e.course_id as "Course_ID",e.grade as "Grade" from students as "s"
+full outer join enrollments as  "e" on s.id = e.std_id;
+
+
+
+-- Practice Task 1 — CROSS JOIN
+-- Tables: departments and teachers
+
+-- Display:
+-- 1. departments.name → Department_Name
+-- 2. teachers.name → Teacher_Name
+-- Requirements:
+-- - Use CROSS JOIN.
+-- - Use table aliases.
+-- - No ON condition.
+
+-- select d.name as "Department_Name",t.name as "Teacher_Name" from departments as "d"
+-- cross join teachers as "t";
+
+-- CROSS JOIN — Practice Task 2 (Final)
+-- Tables: students and courses
+
+-- Display:
+-- 1. students.name → Student_Name
+-- 2. courses.title → Course_Title
+-- 3. courses.credit → Course_Credit
+-- Requirements:
+-- - Use CROSS JOIN.
+-- - Use table aliases.
+-- - No ON condition.
+
+select s.name as "Student_Name",c.title as "Course_Title",c.credit as "Course_Credit" from students as "s"
+cross join courses as "c";
